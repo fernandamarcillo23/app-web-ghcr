@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplicación Web Python - GHCR</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #38bdf8;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --ok: #22c55e;
+        }
+        * { box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a, #1e1b4b);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+        }
+        .badge {
+            display: inline-block;
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--ok);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        h1 { margin: 0 0 8px; font-size: 1.65rem; }
+        p { color: var(--muted); margin: 0 0 24px; line-height: 1.5; }
+        .form-row { display: flex; gap: 10px; margin-bottom: 20px; }
+        input {
+            flex: 1;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 1rem;
+        }
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #0f172a;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .result {
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 12px;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            text-align: center;
+        }
+        .metric span { display: block; color: var(--muted); font-size: 0.8rem; }
+        .metric strong { font-size: 1.25rem; color: var(--accent); }
+        .error { color: #f87171; margin-top: 10px; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <span class="badge">En línea · Docker + GHCR</span>
+        <h1>Conversor Web en Python</h1>
+        <p>Tarea 6.1: Aplicación Flask probada con Pytest, empaquetada en Docker y publicada automáticamente en GitHub Container Registry.</p>
+
+        <div class="form-row">
+            <input id="celsius" type="number" step="any" value="25" placeholder="Temperatura en °C">
+            <button onclick="convertir()">Convertir</button>
+        </div>
+
+        <div class="result" id="resultado">
+            <div class="metric"><span>Celsius</span><strong id="val-c">25 °C</strong></div>
+            <div class="metric"><span>Fahrenheit</span><strong id="val-f">77.0 °F</strong></div>
+            <div class="metric"><span>Kelvin</span><strong id="val-k">298.15 K</strong></div>
+        </div>
+        <div class="error" id="error-msg"></div>
+    </main>
+
+    <script>
+        async function convertir() {
+            const c = document.getElementById("celsius").value;
+            const err = document.getElementById("error-msg");
+            err.textContent = "";
+            const res = await fetch(`/api/convertir?celsius=${encodeURIComponent(c)}`);
+            const data = await res.json();
+            if (!res.ok) {
+                err.textContent = data.error || "Error al convertir";
+                return;
+            }
+            document.getElementById("val-c").textContent = `${data.celsius} °C`;
+            document.getElementById("val-f").textContent = `${data.fahrenheit} °F`;
+            document.getElementById("val-k").textContent = `${data.kelvin} K`;
+        }
+    </script>
+</body>
+</html>
